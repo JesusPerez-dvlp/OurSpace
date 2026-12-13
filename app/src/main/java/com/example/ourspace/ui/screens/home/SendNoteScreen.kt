@@ -58,7 +58,6 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import coil.compose.AsyncImage
 import com.example.ourspace.data.model.DailyNote
 import com.example.ourspace.data.model.SpotifyTrack
-import com.example.ourspace.ui.components.StarfieldBackground
 import com.example.ourspace.ui.theme.BlancoHumo
 import com.example.ourspace.ui.theme.BordeAmatista
 import com.example.ourspace.ui.theme.DoradoChampan

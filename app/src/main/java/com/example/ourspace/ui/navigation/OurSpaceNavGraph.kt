@@ -74,6 +74,14 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Brush
 import com.example.ourspace.ui.theme.PurpuraCarbonElevado
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.expandVertically
+import androidx.compose.animation.shrinkVertically
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.consumeWindowInsets
+import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.isImeVisible
 
 @Composable
 fun OurSpaceApp(
@@ -119,7 +127,7 @@ fun OurSpaceApp(
     }
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
+@OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 @Composable
 private fun RoleDashboardScaffold(
     session: UserSession,
@@ -130,6 +138,7 @@ private fun RoleDashboardScaffold(
     val navController = rememberNavController()
     val navBackStackEntry by navController.currentBackStackEntryAsState()
     val currentDestination = navBackStackEntry?.destination
+    val isKeyboardOpen = WindowInsets.isImeVisible
 
     val hasUnreadTodayNote = uiState.todayNote != null && !uiState.todayNote.read
     val hasTodayTracks = !uiState.todayNote?.tracks.isNullOrEmpty()
@@ -185,23 +194,29 @@ private fun RoleDashboardScaffold(
             }
         },
         bottomBar = {
-            val activeRoute = navItems.firstOrNull { item ->
-                currentDestination?.hierarchy?.any { it.route == item.route } == true
-            }?.route
+            AnimatedVisibility(
+                visible = !isKeyboardOpen,
+                enter = expandVertically(),
+                exit = shrinkVertically()
+            ) {
+                val activeRoute = navItems.firstOrNull { item ->
+                    currentDestination?.hierarchy?.any { it.route == item.route } == true
+                }?.route
 
-            FloatingOurSpaceNavBar(
-                items = navItems,
-                selectedRoute = activeRoute,
-                onItemClick = { item ->
-                    navController.navigate(item.route) {
-                        popUpTo(navController.graph.findStartDestination().id) {
-                            saveState = true
+                FloatingOurSpaceNavBar(
+                    items = navItems,
+                    selectedRoute = activeRoute,
+                    onItemClick = { item ->
+                        navController.navigate(item.route) {
+                            popUpTo(navController.graph.findStartDestination().id) {
+                                saveState = true
+                            }
+                            launchSingleTop = true
+                            restoreState = true
                         }
-                        launchSingleTop = true
-                        restoreState = true
                     }
-                }
-            )
+                )
+            }
         }
     ) { innerPadding ->
         NavHost(
@@ -210,6 +225,8 @@ private fun RoleDashboardScaffold(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(innerPadding)
+                .consumeWindowInsets(innerPadding)
+                .imePadding()
         ) {
             composable(OurSpaceRoute.TodayNote.route) {
                 TodayNoteScreen(
