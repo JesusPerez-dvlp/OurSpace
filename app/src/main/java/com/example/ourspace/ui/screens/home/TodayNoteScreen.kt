@@ -83,6 +83,8 @@ import com.example.ourspace.util.SpotifyLauncher
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 import java.util.Locale
+import java.time.Instant
+import java.time.ZoneId
 
 @Composable
 fun TodayNoteScreen(
@@ -137,6 +139,7 @@ private fun SealedEnvelopeView(
     onOpenLetter: () -> Unit
 ) {
     val formattedDate = remember(note.dateKey) { formatSpanishDate(note.dateKey) }
+    val formattedTime = remember(note.createdAt) { formatNoteTime(note.createdAt) }
 
     Box(
         modifier = Modifier
@@ -197,14 +200,13 @@ private fun SealedEnvelopeView(
                     )
 
                     Text(
-                        text = formattedDate,
+                        text = if (formattedTime.isNotBlank()) "$formattedDate • $formattedTime" else formattedDate,
                         style = MaterialTheme.typography.bodyMedium,
                         color = GrisLavanda
                     )
 
                     Spacer(modifier = Modifier.height(6.dp))
 
-                    // Emblema orbital D & S como sello central del sobre
                     OrbitalSealBadge(modifier = Modifier.size(96.dp))
 
                     Spacer(modifier = Modifier.height(6.dp))
@@ -343,13 +345,13 @@ private fun TodayNoteContent(
 ) {
     val context = LocalContext.current
     val formattedDate = remember(note.dateKey) { formatSpanishDate(note.dateKey) }
+    val formattedTime = remember(note.createdAt) { formatNoteTime(note.createdAt) }
 
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
         contentPadding = PaddingValues(horizontal = 20.dp, vertical = 20.dp),
         verticalArrangement = Arrangement.spacedBy(18.dp)
     ) {
-        // Barra superior: Fecha + Estado de lectura (David) o sello orbital (Saho)
         item {
             Row(
                 modifier = Modifier.fillMaxWidth(),
@@ -364,7 +366,7 @@ private fun TodayNoteContent(
                         letterSpacing = 1.4.sp
                     )
                     Text(
-                        text = formattedDate,
+                        text = if (formattedTime.isNotBlank()) "$formattedDate • $formattedTime" else formattedDate,
                         style = MaterialTheme.typography.bodyMedium,
                         color = GrisLavanda
                     )
@@ -664,4 +666,14 @@ private fun formatSpanishDate(dateKey: String): String {
         val formatter = DateTimeFormatter.ofPattern("EEEE, d 'de' MMMM", Locale("es", "MX"))
         date.format(formatter).replaceFirstChar { it.titlecase(Locale("es", "MX")) }
     }.getOrDefault(dateKey)
+}
+
+fun formatNoteTime(timestampMillis: Long): String {
+    if (timestampMillis <= 0L) return ""
+    return runCatching {
+        val instant = Instant.ofEpochMilli(timestampMillis)
+        val formatter = DateTimeFormatter.ofPattern("h:mm a", Locale("es", "MX"))
+            .withZone(ZoneId.systemDefault())
+        formatter.format(instant)
+    }.getOrDefault("")
 }

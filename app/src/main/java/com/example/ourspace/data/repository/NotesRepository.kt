@@ -62,7 +62,8 @@ class NotesRepository(
             content = content.trim(),
             signature = signature.trim(),
             tracks = tracks.take(3),
-            read = false
+            read = false,
+            createdAt = System.currentTimeMillis()
         )
         notesCollection.document(todayKey)
             .set(note, SetOptions.merge())

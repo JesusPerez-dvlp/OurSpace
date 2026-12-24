@@ -9,8 +9,7 @@ data class DailyNote(
     val title: String = "",
     val content: String = "",
     val signature: String = "",
-    val tracks: List<SpotifyTrack> = emptyList(),
     val read: Boolean = false,
-    @ServerTimestamp
-    val createdAt: Date? = null
+    val tracks: List<SpotifyTrack> = emptyList(),
+    val createdAt: Long = 0L
 )

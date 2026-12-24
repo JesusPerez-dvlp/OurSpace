@@ -192,6 +192,7 @@ private fun ExpandableHistoryCard(
     onOpenTrack: (SpotifyTrack) -> Unit
 ) {
     val formattedDate = remember(note.dateKey) { formatHistoryDate(note.dateKey) }
+    val formattedTime = remember(note.createdAt) { formatNoteTime(note.createdAt) }
     val chevronRotation by animateFloatAsState(
         targetValue = if (isExpanded) 180f else 0f,
         label = "chevronRotation"
@@ -226,14 +227,13 @@ private fun ExpandableHistoryCard(
                 .padding(horizontal = 18.dp, vertical = 16.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp)
         ) {
-            // Fila superior: Fecha + Badges (Canciones / Estado de lectura) + Flecha desplegable
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Text(
-                    text = formattedDate,
+                    text = if (formattedTime.isNotBlank()) "$formattedDate • $formattedTime" else formattedDate,
                     style = MaterialTheme.typography.labelMedium,
                     color = if (isExpanded) DoradoChampan else LavandaPastel,
                     modifier = Modifier.weight(1f, fill = false)
@@ -243,7 +243,6 @@ private fun ExpandableHistoryCard(
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
-                    // Indicador compacto si la nota incluye canciones
                     if (note.tracks.isNotEmpty()) {
                         Surface(
                             shape = RoundedCornerShape(8.dp),
